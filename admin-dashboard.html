@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Pizza Online</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* General Styles */
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        header {
+            background-color: #ff4500;
+            color: white;
+            padding: 10px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header .logo {
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+
+        header .logo i {
+            margin-right: 10px;
+        }
+
+        header .actions button {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .dashboard {
+            padding: 50px 20px;
+        }
+
+        .dashboard h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h3 {
+            margin-bottom: 20px;
+        }
+
+        .section table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .section table th, .section table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        .section table th {
+            background-color: #ff4500;
+            color: white;
+        }
+
+        .section button {
+            background-color: #ff4500;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+
+        .section button:hover {
+            background-color: #e03e00;
+        }
+
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        footer a {
+            color: #ff4500;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Additional Styles for Images */
+        .section table img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <i class="fas fa-pizza-slice"></i>
+            <span>Pizza Online</span>
+        </div>
+        <div class="actions">
+            <button onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </header>
+
+    <!-- Dashboard Section -->
+    <section class="dashboard">
+        <h2>Admin Dashboard</h2>
+
+        <!-- Manage Menu Items -->
+        <div class="section">
+            <h3>Manage Menu Items</h3>
+            <table id="menuTable">
+                <thead>
+                    <tr>
+                        <th>Item Name</th>
+                        <th>Price</th>
+                        <th>Image</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Menu items will be dynamically loaded here -->
+                </tbody>
+            </table>
+            <button onclick="addMenuItem()">Add New Item</button>
+        </div>
+
+        <!-- Manage User Accounts -->
+        <div class="section">
+            <h3>Manage User Accounts</h3>
+            <table id="userTable">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- User accounts will be dynamically loaded here -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 Pizza Online. All rights reserved. <a href="#">Privacy Policy</a></p>
+    </footer>
+
+    <script>
+        // Load Menu Items
+        const menuItems = JSON.parse(localStorage.getItem('menu')) || [];
+        const menuTable = document.getElementById('menuTable').querySelector('tbody');
+
+        function renderMenuItems() {
+            menuTable.innerHTML = '';
+            menuItems.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>$${item.price.toFixed(2)}</td>
+                    <td><img src="${item.image}" alt="${item.name}" style="width: 50px; height: 50px; object-fit: cover;"></td>
+                    <td>
+                        <button onclick="editMenuItem(${index})">Edit</button>
+                        <button onclick="deleteMenuItem(${index})">Delete</button>
+                    </td>
+                `;
+                menuTable.appendChild(row);
+            });
+        }
+
+        function addMenuItem() {
+            const name = prompt('Enter item name:');
+            const price = parseFloat(prompt('Enter item price:'));
+            const image = prompt('Enter image URL:');
+            if (name && !isNaN(price) && image) {
+                menuItems.push({ name, price, image });
+                localStorage.setItem('menu', JSON.stringify(menuItems));
+                renderMenuItems();
+            }
+        }
+
+        function editMenuItem(index) {
+            const item = menuItems[index];
+            const newName = prompt('Enter new name:', item.name);
+            const newPrice = parseFloat(prompt('Enter new price:', item.price));
+            const newImage = prompt('Enter new image URL:', item.image);
+            if (newName && !isNaN(newPrice) && newImage) {
+                menuItems[index] = { name: newName, price: newPrice, image: newImage };
+                localStorage.setItem('menu', JSON.stringify(menuItems));
+                renderMenuItems();
+            }
+        }
+
+        function deleteMenuItem(index) {
+            if (confirm('Are you sure you want to delete this item?')) {
+                menuItems.splice(index, 1);
+                localStorage.setItem('menu', JSON.stringify(menuItems));
+                renderMenuItems();
+            }
+        }
+
+        renderMenuItems();
+
+        // Load User Accounts
+        const users = JSON.parse(localStorage.getItem('users')) || [];
+        const userTable = document.getElementById('userTable').querySelector('tbody');
+
+        function renderUsers() {
+            userTable.innerHTML = '';
+            users.forEach((user, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${user.username}</td>
+                    <td>${user.role}</td>
+                    <td>
+                        <button onclick="deleteUser(${index})">Delete</button>
+                    </td>
+                `;
+                userTable.appendChild(row);
+            });
+        }
+
+        function deleteUser(index) {
+            if (confirm('Are you sure you want to delete this user?')) {
+                users.splice(index, 1);
+                localStorage.setItem('users', JSON.stringify(users));
+                renderUsers();
+            }
+        }
+
+        renderUsers();
+
+        // Logout Function
+        function logout() {
+            localStorage.removeItem('activeUser');
+            alert('You have logged out successfully.');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>
